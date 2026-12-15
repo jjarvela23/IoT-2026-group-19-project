@@ -19,7 +19,7 @@ def Home():
 #display stored values
 @app.route('/api/data', methods=['GET'])
 def GetData():
-    return jsonify(storedValues)
+    return jsonify()
 
 #Receive new data from sensors
 @app.route('/api/sensors', methods=['POST'])
