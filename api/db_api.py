@@ -4,11 +4,12 @@ import boto3
 import datetime
 
 class Sample:
-    def __init__(self, timestamp, temperature, humidity, pressure):
-        self.timestamp = timestamp
+    def __init__(self, device_id, temperature, humidity, pressure, timestamp):
+        self.device_id = device_id
         self.temperature = temperature
         self.humidity = humidity
         self.pressure = pressure
+        self.timestamp = timestamp
 
 class Credentials:
     def __init__(self, host, port, database, username, password):
@@ -61,7 +62,7 @@ def convertTimestamp(timestamp: float) -> str:
 
 def addSample(conn: psycopg2.connection, sample: Sample) -> None:
     """Add a single sample to the database"""
-    cmd = f"INSERT INTO Weather VALUES ('{sample.timestamp}', {sample.temperature}, {sample.humidity}, {sample.pressure});"
+    cmd = f"INSERT INTO Weather VALUES ({sample.device_id}, {sample.temperature}, {sample.humidity}, {sample.pressure}, '{sample.timestamp}');"
     executeCommand(conn, cmd)
 
 def getSamplesBetween(conn: psycopg2.connection, startTime: str, endTime: str) -> List[Sample]:
