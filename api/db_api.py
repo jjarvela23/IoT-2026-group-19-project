@@ -39,7 +39,7 @@ def queryCommand(conn: psycopg2.connection, query: str):
 def getSamplesFromQuery(queryResult):
     samples = []
     for result in queryResult:
-        samples.append(Sample(result[0], result[1], result[2], result[3]))
+        samples.append(Sample(result[0], result[1], result[2], result[3], result[4]))
 
     return samples
 
@@ -51,7 +51,7 @@ def openConnection(credentials: Credentials) -> psycopg2.connection:
         database = credentials.database,
         user = credentials.database,
         password = credentials.password,
-        sslmode = 'verify-full',
+        sslmode = 'disable',
         sslrootcert = './global-bundle.pem'
     )
     return conn
@@ -62,7 +62,7 @@ def convertTimestamp(timestamp: float) -> str:
 
 def addSample(conn: psycopg2.connection, sample: Sample) -> None:
     """Add a single sample to the database"""
-    cmd = f"INSERT INTO Weather VALUES ({sample.device_id}, {sample.temperature}, {sample.humidity}, {sample.pressure}, '{sample.timestamp}');"
+    cmd = f"INSERT INTO Weather VALUES ('{sample.device_id}', {sample.temperature}, {sample.humidity}, {sample.pressure}, '{sample.timestamp}');"
     executeCommand(conn, cmd)
 
 def getSamplesBetween(conn: psycopg2.connection, startTime: str, endTime: str) -> List[Sample]:
@@ -74,3 +74,7 @@ def getLatestSamples(conn: psycopg2.connection, n: int) -> List[Sample]:
     """Get the n latest samples"""
     cmd = f"SELECT * FROM Weather ORDER BY Timestamp DESC LIMIT {n};"
     return getSamplesFromQuery(queryCommand(conn, cmd))
+
+def createTable(conn: psycopg2.connection):
+    cmd = f"CREATE TABLE IF NOT EXISTS Weather (device_id VARCHAR(255) PRIMARY KEY, temperature VARCHAR(255) NOT NULL, humidity VARCHAR(255) NOT NULL, pressure VARCHAR(255) NOT NULL, timestamp VARCHAR(255) NOT NULL)"
+    executeCommand(conn, cmd)
