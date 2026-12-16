@@ -7,7 +7,7 @@ app = Flask(__name__)
 #amount of samples displayed at once
 sample_amount = 5
 
-credentials = database.Credentials("localhost", 5432, "postgres", "admin", "password")
+credentials = database.Credentials("host", 5432, "database", "user", "password")
 
 #home
 @app.route('/', methods=['GET'])
@@ -20,11 +20,11 @@ def GetData():
     db = database.openConnection(credentials)
     data = []
     for sample in database.getLatestSamples(db, sample_amount):
-        json = {"device_id": sample['device_id'],
-                "temperature": sample[1],
-                "humidity": sample[2],
-                "pressure": sample[3],
-                "timestamp": sample[4]
+        json = {"device_id": sample.device_id,
+                "temperature": sample.temperature,
+                "humidity": sample.humidity,
+                "pressure": sample.pressure,
+                "timestamp": sample.timestamp
         }
         data.append(json)
     return jsonify(data)
@@ -45,5 +45,5 @@ def ReceiveSensors():
 if __name__ ==  '__main__':
     db = database.openConnection(credentials)
     database.createTable(db)
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
     
